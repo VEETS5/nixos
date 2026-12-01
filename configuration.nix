@@ -328,6 +328,7 @@ in
     pince
     herdr             # terminal workspace manager for AI coding agents
     calibre           # ebook manager; sends books to the Kindle over USB/MTP
+    sox
   ];
   
   system.stateVersion = "25.11";
