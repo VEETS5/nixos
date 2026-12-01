@@ -123,7 +123,7 @@ in
   users.users.vito = {
     isNormalUser = true;
     description  = "Vito Torina";
-    extraGroups  = [ "networkmanager" "wheel" "seat" "video" "audio" "input" "docker" ];
+    extraGroups  = [ "networkmanager" "wheel" "seat" "video" "audio" "input" "docker" "dialout" ];
   };
 
   # ── Nix ─────────────────────────────────────────────────────────────────────
