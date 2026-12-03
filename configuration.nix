@@ -132,6 +132,29 @@ in
 
   # Lets generic-linux dynamically-linked binaries run (e.g. uv's prebuilt Python).
   programs.nix-ld.enable = true;
+  # Desktop libraries for downloaded browsers (Camoufox, GearCaddie's Golf Galaxy scraper).
+  programs.nix-ld.libraries = with pkgs; [
+    alsa-lib
+    atk
+    cairo
+    dbus
+    fontconfig
+    freetype
+    gdk-pixbuf
+    glib
+    gtk3
+    pango
+    xorg.libX11
+    xorg.libXcomposite
+    xorg.libXcursor
+    xorg.libXdamage
+    xorg.libXext
+    xorg.libXfixes
+    xorg.libXi
+    xorg.libXrandr
+    xorg.libXrender
+    xorg.libxcb
+  ];
 
   # Wayland settings
   programs.xwayland.enable = true;
