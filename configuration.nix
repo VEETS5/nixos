@@ -352,6 +352,7 @@ in
     herdr             # terminal workspace manager for AI coding agents
     calibre           # ebook manager; sends books to the Kindle over USB/MTP
     sox
+    antigravity-cli
   ];
   
   system.stateVersion = "25.11";
