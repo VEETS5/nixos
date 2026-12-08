@@ -353,6 +353,7 @@ in
     calibre           # ebook manager; sends books to the Kindle over USB/MTP
     sox
     antigravity-cli
+    t3code
   ];
   
   system.stateVersion = "25.11";
