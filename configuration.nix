@@ -128,6 +128,22 @@ in
 
   # ── Nix ─────────────────────────────────────────────────────────────────────
   nixpkgs.config.allowUnfree = true;
+  # t3code's local voice model loads prebuilt koffi/transcribe-cpp libs that need
+  # libstdc++ (and libvulkan for GPU) but the nixpkgs wrapper adds no lib path,
+  # so voice fails with "libstdc++.so.6: cannot open shared object file".
+  # shortcut: LD_LIBRARY_PATH leaks into t3code's agents/terminals; drop once nixpkgs patches it.
+  nixpkgs.overlays = [ (final: prev: {
+    t3code = prev.symlinkJoin {
+      inherit (prev.t3code) name meta;
+      paths = [ prev.t3code ];
+      nativeBuildInputs = [ prev.makeWrapper ];
+      postBuild = ''
+        for b in t3 t3code-desktop; do
+          wrapProgram $out/bin/$b --prefix LD_LIBRARY_PATH : ${prev.lib.makeLibraryPath [ prev.stdenv.cc.cc.lib prev.vulkan-loader ]}
+        done
+      '';
+    };
+  }) ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   # Lets generic-linux dynamically-linked binaries run (e.g. uv's prebuilt Python).

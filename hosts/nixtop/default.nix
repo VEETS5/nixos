@@ -15,4 +15,9 @@
   # Home-manager packages for vito on nixtop only.
   home-manager.users.vito.home.packages = with pkgs; [
   ];
+
+  # Shell aliases for nixtop only.
+  home-manager.users.vito.programs.bash.shellAliases = {
+    uqwen = "curl -fsS -X POST http://127.0.0.1:8080/admin/models/qwen4-35b-a3b-heretic-v2/unload && echo";
+  };
 }
