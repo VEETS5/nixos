@@ -210,8 +210,9 @@ in
     ];
   };
 
-  # ── Niri ────────────────────────────────────────────────────────────────────
-  programs.niri.enable = true;
+  # ── Hyprland ────────────────────────────────────────────────────────────────
+  programs.hyprland.enable = true;
+  services.gnome.gnome-keyring.enable = true;
   services.seatd.enable = true;
   security.polkit.enable = true;
 
@@ -219,12 +220,8 @@ in
   # `-n` fd flag) into systemd via `s6-notify-socket-from-fd`. That bridge is
   # broken under systemd 260.1 (PID1 logs "Extra notification messages sent with
   # BARRIER=1, ignoring everything"), so systemd never sees seatd reach "ready",
-  # hits TimeoutStartSec=90s, and SIGTERMs seatd. niri is a libseat *client* of
-  # seatd, so when seatd dies niri loses its seat (DRM master + input) and exits
-  # cleanly — which collapses the whole graphical session back to the greeter
-  # every ~90s, with no niri coredump. Run seatd directly as a plain service so
-  # there is no readiness handshake to time out. (seatd creates /run/seatd.sock
-  # immediately on start; niri connects at runtime, so no ordering is lost.)
+  # hits TimeoutStartSec=90s, and SIGTERMs seatd. Run seatd directly as a plain
+  # service so there is no readiness handshake to time out.
   systemd.services.seatd.serviceConfig = {
     Type = lib.mkForce "simple";
     ExecStart = lib.mkForce "${lib.getExe' pkgs.seatd "seatd"} -u root -g seat -l info";
@@ -235,21 +232,15 @@ in
     enable = true;
     xdgOpenUsePortal = false;
     extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
-    # niri's package ships its own niri-portals.conf (default=gnome;gtk). Because
-    # XDG_CURRENT_DESKTOP=niri, xdg-desktop-portal loads that desktop-specific
-    # file *first*, so it overrides `config.common` and forces the GTK/GNOME file
-    # picker no matter what we set there. We override the niri config here: NixOS
-    # writes it to /etc/xdg/xdg-desktop-portal/niri-portals.conf, which wins over
-    # the copy in the niri package's /share. FileChooser -> KDE (Dolphin-style
-    # dialog); ScreenCast/Screenshot stay on gnome so niri screen-sharing keeps
-    # working; secrets stay on gnome-keyring (the running keyring daemon).
+    # Hyprland ships its own hyprland-portals.conf (default=hyprland;gtk).
+    # Override it here so FileChooser uses KDE's Dolphin-style dialog while
+    # ScreenCast/Screenshot stay on xdg-desktop-portal-hyprland and secrets stay
+    # on gnome-keyring.
     config = {
       common.default = [ "kde" ];
-      niri = {
-        default = [ "gnome" "gtk" ];
+      hyprland = {
+        default = [ "hyprland" "gtk" ];
         "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
-        "org.freedesktop.impl.portal.Access" = [ "gtk" ];
-        "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
         "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
       };
     };
@@ -302,7 +293,7 @@ in
 
   # ── Dolphin dependencies ─────────────────────────────────────────────────────
   services.udisks2.enable = true;
-  # KDE's application discovery also needs a menu when running under Niri.
+  # KDE's application discovery also needs a menu when running under Hyprland.
   environment.etc."xdg/menus/applications.menu".source =
     "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
 
@@ -345,7 +336,6 @@ in
     rustup
     pkg-config
     wayland
-    xwayland-satellite
     libxkbcommon
     gcc
     wayland-scanner

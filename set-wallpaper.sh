@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Set the system wallpaper. Stylix regenerates the colorscheme from the image,
-# so everything (foot, niri, GTK, nvim, greeter, Noctalia) follows.
+# so everything (foot, Hyprland, GTK, nvim, greeter, Noctalia) follows.
 #
 # Usage: wp <image>        (alias for: bash ~/.config/nixos/set-wallpaper.sh)
 set -euo pipefail

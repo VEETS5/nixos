@@ -13,7 +13,7 @@ in
       inherit (config.stylix.cursor) package name;
     };
     settings = {
-      session.default = "Niri";
+      session.default = "Hyprland";
       user.default = "vito";
       keyboard.layout = "us";
       cursor.size = config.stylix.cursor.size;

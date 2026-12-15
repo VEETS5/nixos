@@ -38,4 +38,8 @@ in
     };
   };
   stylix.targets.noctalia.enable = true;
+
+  # Prevent rapid crash-loops during logout/session transitions from hitting
+  # systemd's start-limit-hit before the new compositor comes up.
+  systemd.user.services.noctalia.Service.RestartSec = 1;
 }

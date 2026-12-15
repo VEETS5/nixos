@@ -3,8 +3,7 @@
   imports = [
     ./shell.nix
     ./foot.nix
-    ./niri.nix
-    ./niri-tile
+    ./hyprland.nix
     ./noctalia.nix
     ./nvim.nix
     ./nixcord.nix
