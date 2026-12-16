@@ -119,6 +119,9 @@ in
         force_default_wallpaper = 0;
         # FreeSync / Adaptive Sync in fullscreen apps only (no desktop flicker).
         vrr = if isDesktop then 2 else 0;
+        # Honor wlr-foreign-toplevel activate requests (Noctalia's Alt+Tab switcher
+        # & taskbar) so picking a window actually focuses it across monitors/workspaces.
+        focus_on_activate = true;
         # Unfullscreen the current window if you Alt+Tab / focus another window.
         on_focus_under_fullscreen = 2;
         # Hide parent foot terminal while a GUI child app is open.
@@ -325,7 +328,7 @@ in
       hl.bind(mainMod .. " + grave",         hl.dsp.workspace.toggle_special("scratchpad"))
       hl.bind(mainMod .. " + SHIFT + grave", hl.dsp.window.move({ workspace = "special:scratchpad" }))
 
-      -- Alt+Tab window switcher (Noctalia visual overlay; hold Alt, tap Tab, release to focus)
+      -- Alt+Tab visual window switcher (Noctalia overlay; hold Alt, tap Tab, release to focus)
       hl.bind("ALT + Tab",         hl.dsp.exec_cmd("${noctalia} msg window-switcher hold"))
       hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("${noctalia} msg window-switcher hold reverse"))
 
