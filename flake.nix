@@ -3,6 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Pinned to a fixed nixpkgs rev so routine `nix flake update` / nixman `U`
+    # never triggers a ~4.5GB unfree DaVinci Resolve download/rebuild.
+    # Run `update-davinci` when you explicitly want to bump DaVinci Resolve.
+    nixpkgs-davinci.url = "github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

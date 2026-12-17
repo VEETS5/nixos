@@ -133,6 +133,13 @@ in
   # so voice fails with "libstdc++.so.6: cannot open shared object file".
   # shortcut: LD_LIBRARY_PATH leaks into t3code's agents/terminals; drop once nixpkgs patches it.
   nixpkgs.overlays = [ (final: prev: {
+    # Serve DaVinci Resolve from its separately pinned flake input so routine
+    # `nix flake update` runs don't re-download/rebuild the ~4.5GB unfree bundle.
+    davinci-resolve = (import inputs.nixpkgs-davinci {
+      inherit (prev.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    }).davinci-resolve;
+
     t3code = prev.symlinkJoin {
       inherit (prev.t3code) name meta;
       paths = [ prev.t3code ];

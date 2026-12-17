@@ -8,6 +8,7 @@
       snvim = "sudo -E nvim";
       ni = "cd ~/.config/nixos/";
       wp  = "bash ~/.config/nixos/set-wallpaper.sh";
+      update-davinci = "bash ~/.config/nixos/update-davinci.sh";
       ncp = "cd ~/.config/nixos && git add -A && git commit && git push && cd -";
       claude-latest = "$HOME/.local/bin/claude";
       bedrock-on-linux = "QT_STYLE_OVERRIDE=Fusion command bedrock-on-linux";

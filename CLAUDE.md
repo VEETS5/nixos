@@ -17,8 +17,10 @@ Host-specific behavior is driven by `config.networking.hostName` checks (e.g., `
 sudo nixos-rebuild switch --flake ~/.config/nixos#nixtop   # desktop
 sudo nixos-rebuild switch --flake ~/.config/nixos#nixpad   # laptop
 
-# Update flake inputs
+# Update flake inputs (leaves DaVinci Resolve pinned so it doesn't rebuild ~4.5GB)
 nix flake update --flake ~/.config/nixos
+# Explicitly bump DaVinci Resolve when desired
+update-davinci            # sync to current nixpkgs rev (or --latest)
 
 # Test build without switching
 nixos-rebuild build --flake ~/.config/nixos#nixtop
