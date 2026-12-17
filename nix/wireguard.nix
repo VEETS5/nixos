@@ -30,6 +30,22 @@ in
     };
   };
 
+  # During `nixos-rebuild switch` (and early boot), NetworkManager/iwd/resolvconf
+  # may still be coming back up when wg-quick starts, causing an immediate DNS
+  # lookup failure on the DuckDNS endpoint. Wait briefly for DNS resolution
+  # before invoking wg-quick (which is Type=oneshot and can't use Restart=).
+  systemd.services.wg-quick-wg0 = lib.mkIf isLaptop {
+    after = [ "NetworkManager-wait-online.service" "resolvconf.service" ];
+    preStart = ''
+      for _ in $(seq 1 20); do
+        if ${pkgs.glibc.bin}/bin/getent hosts serchadver.duckdns.org >/dev/null 2>&1; then
+          exit 0
+        fi
+        sleep 1
+      done
+    '';
+  };
+
   # wg / wg-quick CLI tools.
   environment.systemPackages = lib.mkIf isLaptop [ pkgs.wireguard-tools ];
 }

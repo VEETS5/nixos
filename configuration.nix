@@ -152,6 +152,7 @@ in
     };
   }) ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.auto-optimise-store = true;
 
   # Lets generic-linux dynamically-linked binaries run (e.g. uv's prebuilt Python).
   programs.nix-ld.enable = true;

@@ -1,7 +1,11 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   programs.nixcord = {
     enable = true;
+    # Workaround: nixcord removed the default on legacy `discord.equicord.enable`,
+    # which stylix's nixcord target still reads unconditionally. `mkOptionDefault`
+    # satisfies stylix without triggering nixcord's legacy Electron auto-enable.
+    discord.equicord.enable = lib.mkOptionDefault false;
     vesktop = {
       enable = true;
       useSystemVencord = true;
