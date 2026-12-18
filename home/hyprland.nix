@@ -444,6 +444,17 @@ in
         pin = true,
       })
 
+      -- Satty screenshot editor: float and center at ~75% of the monitor so the
+      -- full image and toolbar (Copy/Save) stay visible without going fullscreen
+      -- or being squished by existing tiled windows.
+      hl.window_rule({
+        name = "satty-float",
+        match = { class = "^com\\.gabm\\.satty$" },
+        float = true,
+        center = true,
+        size = "monitor_w*0.75 monitor_h*0.78",
+      })
+
       -- Startup services
       hl.on("hyprland.start", function()
         hl.exec_cmd("copyq --start-server")

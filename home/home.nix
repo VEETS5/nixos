@@ -9,6 +9,7 @@
     ./nixcord.nix
     ./macchina.nix
     ./oled-refresh.nix
+    ./satty.nix
   ];
   
   #create home dir
