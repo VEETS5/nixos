@@ -104,7 +104,19 @@
   home.file.".local/share/applications/bedrock-on-linux.desktop".source =
     "${config.home.path}/share/applications/bedrock-on-linux.desktop";
 
-  services.easyeffects.enable = true;
+  # Disable the output inactivity timer (EasyEffects 8.x issue #4470): by
+  # default EasyEffects unlinks its output pipeline after 10s of silence, so
+  # new Firefox streams start on easyeffects_sink's virtual null-sink clock and
+  # get swapped mid-stream onto the hardware ALSA clock once EasyEffects
+  # relinks, causing ~15s of severe YouTube playback stutter/desync. Keeping
+  # the output pipeline linked avoids the clock swap while leaving the mic
+  # input inactivity timer intact.
+  services.easyeffects = {
+    enable = true;
+    settings.EffectsPipelines = {
+      outputInactivityTimerEnable = false;
+    };
+  };
   services.playerctld.enable = true;
 
   # Terminal Spotify client (replaces ncspot). The default pkgs.spotify-player

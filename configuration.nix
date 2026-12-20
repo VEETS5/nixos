@@ -262,6 +262,25 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
+    # Prevent WirePlumber from suspending ALSA output sinks after 5s of silence.
+    # On nixpad (Lunar Lake SOF + SoundWire cs42l43/cs35l56), waking the DSP/amp
+    # from suspend stalls playback start by ~750ms; paired with EasyEffects's
+    # mid-stream clock handoff, Firefox's A/V sync lags heavily for the first
+    # ~15s of YouTube playback whenever playback resumes after being idle.
+    wireplumber.extraConfig."51-disable-alsa-suspension" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            { "node.name" = "~alsa_output.*"; }
+          ];
+          actions = {
+            update-props = {
+              "session.suspend-timeout-seconds" = 0;
+            };
+          };
+        }
+      ];
+    };
   };
 
   # ── Bluetooth ───────────────────────────────────────────────────────────────
