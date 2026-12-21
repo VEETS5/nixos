@@ -128,6 +128,11 @@ in
 
   # ── Nix ─────────────────────────────────────────────────────────────────────
   nixpkgs.config.allowUnfree = true;
+  # radicle-node has a known vulnerability for private repos (unencrypted/unauthenticated
+  # node traffic); allow it explicitly so nixos-rebuild succeeds.
+  nixpkgs.config.permittedInsecurePackages = [
+    "radicle-node-1.10.3"
+  ];
   # t3code's local voice model loads prebuilt koffi/transcribe-cpp libs that need
   # libstdc++ (and libvulkan for GPU) but the nixpkgs wrapper adds no lib path,
   # so voice fails with "libstdc++.so.6: cannot open shared object file".
@@ -388,6 +393,7 @@ in
     antigravity-cli
     t3code
     radicle-node
+    faugus-launcher
   ];
   
   system.stateVersion = "25.11";
