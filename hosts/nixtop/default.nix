@@ -40,7 +40,11 @@ in
 
   # System packages for nixtop only.
   environment.systemPackages = with pkgs; [
+    proton-vpn
   ];
+
+  # Allow Proton VPN to use OpenVPN in addition to NetworkManager's built-in WireGuard.
+  networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
 
   # Home-manager packages for vito on nixtop only.
   home-manager.users.vito.home.packages = with pkgs; [
