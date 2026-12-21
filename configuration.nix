@@ -387,6 +387,7 @@ in
     sox
     antigravity-cli
     t3code
+    radicle-node
   ];
   
   system.stateVersion = "25.11";
