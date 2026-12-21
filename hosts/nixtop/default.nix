@@ -41,6 +41,7 @@ in
   # System packages for nixtop only.
   environment.systemPackages = with pkgs; [
     proton-vpn
+    radicle-node
   ];
 
   # Allow Proton VPN to use OpenVPN in addition to NetworkManager's built-in WireGuard.

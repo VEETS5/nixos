@@ -10,6 +10,7 @@
 
   # System packages for nixpad only.
   environment.systemPackages = with pkgs; [
+    moonlight-qt
   ];
 
   # Home-manager packages for vito on nixpad only.

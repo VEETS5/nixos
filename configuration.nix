@@ -392,7 +392,6 @@ in
     sox
     antigravity-cli
     t3code
-    radicle-node
     faugus-launcher
   ];
   
