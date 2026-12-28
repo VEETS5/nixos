@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What This Is
 
 A NixOS flake-based system configuration for two machines:
-- **nixtop** — Desktop (AMD CPU/GPU, dual monitor: 2560x1440@240Hz + 1920x1200@60Hz)
+- **nixtop** — Desktop (AMD CPU/GPU, dual monitor: 2560x1440@500Hz + 1920x1200@100Hz)
 - **nixpad** — Laptop (Intel CPU/GPU, touchpad, brightness control, upower)
 
 Host-specific behavior is driven by `config.networking.hostName` checks (e.g., `isDesktop = hostname == "nixtop"`).

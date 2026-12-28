@@ -82,6 +82,16 @@ in
     "z /sys/class/drm/card*/device/pp_power_profile_mode 0664 root video -"
   ];
 
+  # Remote desktop host for Moonlight (connect from iPhone/laptop over Tailscale or LAN).
+  # Leave `settings` unset here so the web UI (https://localhost:47990) stays editable;
+  # Niri + RX 9070 XT defaults live in ~/.config/sunshine/sunshine.conf.
+  services.sunshine = {
+    enable = true;
+    autoStart = true;
+    capSysAdmin = true;
+    openFirewall = true;
+  };
+
   # Shell aliases for nixtop only.
   home-manager.users.vito.programs.bash.shellAliases = {
     uqwen = "curl -fsS -X POST http://127.0.0.1:8080/admin/models/qwen4-35b-a3b-heretic-v2/unload && echo";

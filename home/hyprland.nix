@@ -4,12 +4,12 @@ let
   hostname = osConfig.networking.hostName;
   isDesktop = hostname == "nixtop";
 
-  # Retries up to 15s until XWayland reports the Samsung LC27G7xT as primary
+  # Retries up to 15s until XWayland reports the MSI MAG 272Q X50 as primary
   # (`+*DP-n`). Uses absolute store paths so it never depends on Hyprland's PATH.
   setXwaylandPrimary = pkgs.writeShellScript "set-xwayland-primary" ''
     for _ in $(${pkgs.coreutils}/bin/seq 1 15); do
       out=$(${osConfig.programs.hyprland.package}/bin/hyprctl monitors 2>/dev/null \
-        | ${pkgs.gawk}/bin/awk '/^Monitor /{m=$2} /LC27G7xT/{print m; exit}')
+        | ${pkgs.gawk}/bin/awk '/^Monitor /{m=$2} /MAG 272Q X50/{print m; exit}')
       if [ -n "$out" ]; then
         ${pkgs.xrandr}/bin/xrandr --output "$out" --primary 2>/dev/null || true
         if ${pkgs.xrandr}/bin/xrandr --listmonitors 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q "+\\*$out"; then
@@ -119,6 +119,9 @@ in
         force_default_wallpaper = 0;
         # FreeSync / Adaptive Sync in fullscreen apps only (no desktop flicker).
         vrr = if isDesktop then 2 else 0;
+        # Wake displays on mouse/keyboard input after OLED idle DPMS timeout.
+        mouse_move_enables_dpms = true;
+        key_press_enables_dpms = true;
         # Honor wlr-foreign-toplevel activate requests (Noctalia's Alt+Tab switcher
         # & taskbar) so picking a window actually focuses it across monitors/workspaces.
         focus_on_activate = true;
@@ -150,11 +153,11 @@ in
       -- Monitors
       ${if isDesktop then ''
       -- Matched by make/model/serial, not connector: DP-n names swap between boots.
-      local leftMonitor  = "desc:Samsung Electric Company LC27G7xT H4ZT400947"
+      local leftMonitor  = "desc:Microstep MAG 272Q X50 0x01010101"
       local rightMonitor = "desc:Dell Inc. DELL P2425E DHL8204"
       hl.monitor({
         output = leftMonitor,
-        mode = "2560x1440@240",
+        mode = "2560x1440@500",
         position = "0x0",
         scale = 1,
       })
@@ -463,11 +466,11 @@ in
         hl.exec_cmd("${pkgs.blueman}/bin/blueman-applet")
       end)
       ${if isDesktop then ''
-      -- Keep the 2560x1440@240 Samsung as the XWayland/XRandR primary output
+      -- Keep the 2560x1440@500 MSI MAG 272Q X50 as the XWayland/XRandR primary output
       -- (looked up by model so DP-n renumbering across boots never breaks it),
       -- otherwise Proton/XWayland games cap their resolution list to the Dell.
       -- Uses a 1s delay so XWayland finishes registering the output after boot,
-      -- config reloads (`nrd`), or Samsung DisplayPort sleep/wake reconnects.
+      -- config reloads (`nrd`), or MSI DisplayPort sleep/wake reconnects.
       local function set_xwayland_primary()
         hl.exec_cmd("${setXwaylandPrimary}")
       end
@@ -476,6 +479,28 @@ in
       hl.on("config.reloaded", set_xwayland_primary)
       hl.on("monitor.added", set_xwayland_primary)
       hl.on("monitor.layout_changed", set_xwayland_primary)
+
+      -- Bind virtual touchscreen / tablet input (Sunshine libvirtualhid) to the
+      -- streamed MSI monitor rather than [[Auto]] (which defaults to the
+      -- focused monitor or Monitor ID 0, i.e. the Dell).
+      local function bind_touch_to_primary()
+        for _, m in ipairs(hl.get_monitors()) do
+          if m.description and m.description:find("MAG 272Q X50", 1, true) then
+            hl.config({
+              input = {
+                touchdevice = { output = m.name },
+                tablet = { output = m.name },
+              },
+            })
+            return
+          end
+        end
+      end
+
+      hl.on("hyprland.start", bind_touch_to_primary)
+      hl.on("config.reloaded", bind_touch_to_primary)
+      hl.on("monitor.added", bind_touch_to_primary)
+      hl.on("monitor.layout_changed", bind_touch_to_primary)
       '' else ""}
     '';
   };
@@ -484,7 +509,7 @@ in
   # (after DISPLAY=:0 has been imported into the systemd user environment).
   systemd.user.services.xwayland-primary = lib.mkIf isDesktop {
     Unit = {
-      Description = "Set Samsung LC27G7xT as XWayland primary monitor";
+      Description = "Set MSI MAG 272Q X50 as XWayland primary monitor";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
@@ -493,5 +518,47 @@ in
       ExecStart = "${setXwaylandPrimary}";
     };
     Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # Wake Hyprland DPMS as soon as a Moonlight/VoidLink client touches Sunshine's
+  # HTTP/HTTPS ports (Sunshine probes KMS before running global_prep_cmd).
+  systemd.user.services.sunshine-dpms-wake = lib.mkIf isDesktop {
+    Unit = {
+      Description = "Wake Hyprland DPMS on incoming Sunshine connections";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      Conflicts = [ "sunshine-dpms-wake-live.service" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.python3}/bin/python3 ${config.home.homeDirectory}/.config/sunshine/dpms-wake-watcher.py";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # OLED burn-in protection: turn monitors off via DPMS after 5 minutes idle.
+  # Respects Wayland (videos/browsers) and D-Bus (GameMode/Steam) idle inhibits,
+  # and lets the MSI QD-OLED run its built-in pixel refresh during standby.
+  services.hypridle = lib.mkIf isDesktop {
+    enable = true;
+    settings = {
+      general = {
+        ignore_dbus_inhibit = false;
+        ignore_systemd_inhibit = false;
+      };
+      listener = [
+        {
+          timeout = 300;
+          on-timeout = "${osConfig.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'";
+          on-resume = "${osConfig.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
+        }
+      ];
+    };
+  };
+
+  systemd.user.services.hypridle = lib.mkIf isDesktop {
+    Unit.Conflicts = [ "oled-idle-live.service" ];
   };
 }
