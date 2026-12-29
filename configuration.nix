@@ -145,6 +145,14 @@ in
       config.allowUnfree = true;
     }).davinci-resolve;
 
+    # web.archive.org returns HTTP 429 to curl's default User-Agent, breaking
+    # nixpkgs's parsec-bin fetchurl on uncached builds.
+    parsec-bin = prev.parsec-bin.override {
+      fetchurl = args: prev.fetchurl (args // {
+        curlOptsList = (args.curlOptsList or [ ]) ++ [ "-A" "Mozilla/5.0" ];
+      });
+    };
+
     t3code = prev.symlinkJoin {
       inherit (prev.t3code) name meta;
       paths = [ prev.t3code ];
