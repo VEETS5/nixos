@@ -231,7 +231,7 @@ in
       hl.bind(mainMod .. " + P",      hl.dsp.exec_cmd("spotify"))
       hl.bind(mainMod .. " + S",      hl.dsp.exec_cmd("steam"))
       hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd("vesktop"))
-      hl.bind(mainMod .. " + C",      hl.dsp.exec_cmd("code"))
+      hl.bind(mainMod .. " + C",      hl.dsp.exec_cmd("t3code-desktop"))
 
       ${if isDesktop then ''
       -- Directional monitor helpers: silent no-op when there is no monitor in that direction.
