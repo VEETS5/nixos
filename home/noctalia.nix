@@ -1,5 +1,6 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, osConfig, ... }:
 let
+  isDesktop = osConfig.networking.hostName == "nixtop";
   rebuildWallpaper = pkgs.writeShellScript "rebuild-stylix-wallpaper" ''
     ${pkgs.bash}/bin/bash ${lib.escapeShellArg "${config.home.homeDirectory}/.config/nixos/set-wallpaper.sh"} "$1"
     status=$?
@@ -11,7 +12,16 @@ let
   wallpaperHook = pkgs.writeShellScript "noctalia-stylix-wallpaper" ''
     image="''${NOCTALIA_WALLPAPER_PATH:-}"
     [ -f "$image" ] || exit 0
-    # Ignore the applied image, including changes emitted by our own rebuild.
+    ${lib.optionalString isDesktop ''
+    # On desktop, only the primary monitor (MSI MAG 272Q X50) drives the Stylix
+    # colorscheme; secondary monitors can use independent wallpapers freely.
+    connector="''${NOCTALIA_WALLPAPER_CONNECTOR:-}"
+    if [ -n "$connector" ]; then
+      primary=$(${osConfig.programs.hyprland.package}/bin/hyprctl monitors 2>/dev/null \
+        | ${pkgs.gawk}/bin/awk '/^Monitor /{m=$2} /MAG 272Q X50/{print m; exit}')
+      [ -n "$primary" ] && [ "$connector" != "$primary" ] && exit 0
+    fi
+    ''}# Ignore the applied image, including changes emitted by our own rebuild.
     ${pkgs.diffutils}/bin/cmp -s -- "$image" ${config.stylix.image} && exit 0
     # ponytail: one rebuild at a time; reselect after completion if changed while busy.
     # A separate unit survives the Noctalia restart during Home Manager activation.
