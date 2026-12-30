@@ -119,8 +119,9 @@ in
         force_default_wallpaper = 0;
         # FreeSync / Adaptive Sync in fullscreen apps only (no desktop flicker).
         vrr = if isDesktop then 2 else 0;
-        # Wake displays on mouse/keyboard input after OLED idle DPMS timeout.
-        mouse_move_enables_dpms = true;
+        # Only wake displays on keyboard press (not mouse move) so wireless
+        # mouse / desk micro-jitter never wakes the OLED from DPMS standby.
+        mouse_move_enables_dpms = false;
         key_press_enables_dpms = true;
         # Honor wlr-foreign-toplevel activate requests (Noctalia's Alt+Tab switcher
         # & taskbar) so picking a window actually focuses it across monitors/workspaces.
@@ -538,21 +539,22 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # OLED burn-in protection: turn monitors off via DPMS after 5 minutes idle.
-  # Respects Wayland (videos/browsers) and D-Bus (GameMode/Steam) idle inhibits,
-  # and lets the MSI QD-OLED run its built-in pixel refresh during standby.
+  # OLED burn-in protection: turn monitors off via DPMS after 5 minutes idle
+  # (never suspends the PC so remote Tailscale / T3 Code access stays online).
+  # Ignore D-Bus/systemd idle inhibits so stuck Electron/browser Video Wake Locks
+  # cannot keep the OLED on for hours, and omit on-resume so phantom mouse jitter
+  # cannot wake DPMS (Hyprland wakes on keypress via key_press_enables_dpms).
   services.hypridle = lib.mkIf isDesktop {
     enable = true;
     settings = {
       general = {
-        ignore_dbus_inhibit = false;
-        ignore_systemd_inhibit = false;
+        ignore_dbus_inhibit = true;
+        ignore_systemd_inhibit = true;
       };
       listener = [
         {
           timeout = 300;
           on-timeout = "${osConfig.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'";
-          on-resume = "${osConfig.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
         }
       ];
     };
