@@ -19,6 +19,21 @@ let
       ${pkgs.coreutils}/bin/sleep 1
     done
   '';
+
+  # Returns 0 when it is safe to turn monitors off via DPMS, or 1 while a game
+  # (GameMode active) or any visible fullscreen window (games, fullscreen video)
+  # is running. Lets hypridle ignore stuck desktop D-Bus Video Wake Locks
+  # without ever blanking mid-game when playing on a controller.
+  canDpmsOff = pkgs.writeShellScript "can-dpms-off" ''
+    if [ -x /run/wrappers/bin/gamemoded ] && /run/wrappers/bin/gamemoded -s 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q "gamemode is active"; then
+      exit 1
+    fi
+    active_ws=$(${osConfig.programs.hyprland.package}/bin/hyprctl monitors -j 2>/dev/null       | ${pkgs.jq}/bin/jq -c '[.[].activeWorkspace.id]' 2>/dev/null || echo '[]')
+    if ${osConfig.programs.hyprland.package}/bin/hyprctl workspaces -j 2>/dev/null       | ${pkgs.jq}/bin/jq -e --argjson active "$active_ws"         'any(.[]; (.id as $id | $active | index($id)) and .hasfullscreen)' >/dev/null 2>&1; then
+      exit 1
+    fi
+    exit 0
+  '';
 in
 {
   # Noctalia manages the wallpaper (and triggers Stylix rebuilds on change);
@@ -107,6 +122,10 @@ in
           tap_and_drag = true;
           drag_lock = true;
         };
+      } // lib.optionalAttrs isDesktop {
+        # Flat (1:1 linear) pointer profile for all desktop mice — disables
+        # libinput's default adaptive acceleration consistently across mice.
+        accel_profile = "flat";
       };
 
       binds = {
@@ -554,6 +573,8 @@ in
       listener = [
         {
           timeout = 300;
+          condition_cmd = "${canDpmsOff}";
+          condition_retry = 60;
           on-timeout = "${osConfig.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'";
         }
       ];

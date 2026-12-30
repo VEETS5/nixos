@@ -29,7 +29,10 @@ let
   '';
 in
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ../../nix/input-low-jitter.nix
+  ];
 
   networking.hostName = "nixtop";
 
