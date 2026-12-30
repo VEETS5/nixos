@@ -539,12 +539,12 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # OLED burn-in protection: turn monitors off via DPMS after 5 minutes idle
-  # (never suspends the PC so remote Tailscale / T3 Code access stays online).
+  # OLED burn-in protection (desktop + laptop): turn displays off via DPMS after
+  # 5 minutes idle (no auto-suspend so remote Tailscale / T3 Code stays online).
   # Ignore D-Bus/systemd idle inhibits so stuck Electron/browser Video Wake Locks
   # cannot keep the OLED on for hours, and omit on-resume so phantom mouse jitter
   # cannot wake DPMS (Hyprland wakes on keypress via key_press_enables_dpms).
-  services.hypridle = lib.mkIf isDesktop {
+  services.hypridle = {
     enable = true;
     settings = {
       general = {
