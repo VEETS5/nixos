@@ -96,6 +96,18 @@ let
     done
   '';
 
+  # Grant logged-in user WebHID/USB access to Pulsar mice/dongles (VID 3554) so
+  # bbb.pulsar.gg works in Chromium without root. Must be <73 (before
+  # 73-seat-late.rules applies TAG+="uaccess").
+  pulsarWebHidRules = pkgs.writeTextFile {
+    name = "70-pulsar-udev-rules";
+    destination = "/etc/udev/rules.d/70-pulsar.rules";
+    text = ''
+      SUBSYSTEM=="usb", ATTR{idVendor}=="3554", MODE="0660", TAG+="uaccess"
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", MODE="0660", TAG+="uaccess"
+    '';
+  };
+
   # Mouse-agnostic Linux polling & jitter diagnostic CLI (reads raw evdev
   # timestamps directly; no root required when in the `input` group).
   mouseJitter = pkgs.writeScriptBin "mouse-jitter" ''
@@ -460,6 +472,7 @@ in
   # ── Mouse-agnostic USB & xHCI runtime PM udev rules ────────────────────────
   # Keep every xHCI PCI controller (CPU-direct, chipset, ASMedia) and every USB
   # root hub/device awake while running — never bound to a single mouse VID/PID.
+  services.udev.packages = [ pulsarWebHidRules ];
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="pci", ATTR{class}=="0x0c0330", TEST=="power/control", ATTR{power/control}="on"
     ACTION=="add|change", SUBSYSTEM=="usb", TEST=="power/control", ATTR{power/control}="on"

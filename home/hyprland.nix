@@ -116,7 +116,8 @@ in
         repeat_delay = 300;
         repeat_rate = 50;
         follow_mouse = 1;
-        sensitivity = if isDesktop then 0 else 0.2;
+        # Desktop uses flat accel at -0.75 (0.25x): 3200 DPI -> 800 eDPI across all mice.
+        sensitivity = if isDesktop then -0.75 else 0.2;
         touchpad = {
           tap_to_click = true;
           tap_and_drag = true;
